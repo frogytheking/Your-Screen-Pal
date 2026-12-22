@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,3 +14,9 @@ jobs:
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: ScreenBot-apk, path: app/build/outputs/apk/debug/app-debug.apk }
+      - name: Publish the APK as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk ScreenBot.apk
+          gh release create "build-${{ github.run_number }}" ScreenBot.apk --title "Screen Bot build ${{ github.run_number }}" --notes "Android 11 or newer." --latest
