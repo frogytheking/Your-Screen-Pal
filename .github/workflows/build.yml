@@ -19,4 +19,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk ScreenBot.apk
-          gh release create "build-${{ github.run_number }}" ScreenBot.apk --title "Screen Bot build ${{ github.run_number }}" --notes "Android 11 or newer." --latest
+          gh release create "build-${{ github.run_number }}" ScreenBot.apk --title "Screen Pal build ${{ github.run_number }}" --notes "Android 11 or newer." --latest

@@ -116,7 +116,7 @@ class BotService : AccessibilityService() {
 
     private fun hidePanel() = mainExecutor.execute { removeOverlay() }
 
-    private fun showWorking() = showPanel("Screen Bot is working...", listOf("Stop" to { stopTask() }))
+    private fun showWorking() = showPanel("Screen Pal is working...", listOf("Stop" to { stopTask() }))
 
     private fun approve(description: String): Boolean {
         val latch = CountDownLatch(1)
