@@ -1,0 +1,3 @@
+<resources>
+    <string name="service_description">Lets Screen Bot see your screen and tap, swipe and type while a task runs. It asks before each action. Screenshots are sent to Anthropic.</string>
+</resources>
