@@ -10,13 +10,11 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.7" }
-      - run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with: { name: ScreenBot-apk, path: app/build/outputs/apk/debug/app-debug.apk }
-      - name: Publish the APK as a release
+        with: { gradle-version: "8.9" }
+      - run: gradle -p BuddyAndroid assembleDebug
+      - name: Publish the Buddy APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk ScreenBot.apk
-          gh release create "build-${{ github.run_number }}" ScreenBot.apk --title "Screen Pal build ${{ github.run_number }}" --notes "Android 11 or newer." --latest
+          cp BuddyAndroid/app/build/outputs/apk/debug/app-debug.apk Buddy.apk
+          gh release create "buddy-${{ github.run_number }}" Buddy.apk --target "${{ github.sha }}" --title "Buddy build ${{ github.run_number }}" --notes "Android 8 or newer." --prerelease --latest=false
