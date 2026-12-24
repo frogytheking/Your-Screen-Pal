@@ -84,7 +84,35 @@ class MainActivity : Activity() {
                     .show()
             }
         }
-        listOf(key, task, talk, enable, start, status).forEach { layout.addView(it) }
+        val pet = Button(this).apply {
+            text = "Wake / sleep Buddy"
+            setOnClickListener {
+                val service = BotService.instance
+                val apiKey = key.text.toString().trim()
+                if (service == null) {
+                    status.text = "Turn on the screen permission first."
+                } else if (service.buddyAwake()) {
+                    service.sleepBuddy()
+                    status.text = "Buddy is asleep."
+                } else if (apiKey.isEmpty()) {
+                    status.text = "Enter your Gemini API key first."
+                } else {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("Let Buddy look at your screen?")
+                        .setMessage("While awake, he sends a screenshot to Google Gemini about once a minute " +
+                            "and when you tap him. On the free tier Google may use it to improve its " +
+                            "products. Put him to sleep before banking or private chats: long-press him.")
+                        .setNegativeButton("Cancel", null)
+                        .setPositiveButton("Wake him") { _, _ ->
+                            prefs.edit().putString("gemini_key", apiKey).apply()
+                            service.wakeBuddy(apiKey)
+                            moveTaskToBack(true)
+                        }
+                        .show()
+                }
+            }
+        }
+        listOf(key, pet, task, talk, enable, start, status).forEach { layout.addView(it) }
         setContentView(layout)
     }
 }

@@ -25,7 +25,7 @@ import java.net.URL
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-private const val MODEL = "gemini-3.8-flash"
+internal const val MODEL = "gemini-3.8-flash"
 private const val MAX_STEPS = 30
 private const val SYSTEM = "You control the user's Android phone. The user approves every action. " +
     "The user talks to you by voice, so reply briefly in the user's language. " +
@@ -49,6 +49,12 @@ class BotService : AccessibilityService() {
     private var screenHeight = 0
     private var voice: TextToSpeech? = null
     private var history = "[]"
+    private var buddy: Buddy? = null
+
+    fun busy() = running || overlay != null
+    fun buddyAwake() = buddy != null
+    fun wakeBuddy(key: String) { if (buddy == null) buddy = Buddy(this, key) }
+    fun sleepBuddy() { buddy?.remove(); buddy = null }
 
     override fun onServiceConnected() {
         instance = this
@@ -56,13 +62,14 @@ class BotService : AccessibilityService() {
     }
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
     override fun onInterrupt() { stopTask() }
-    override fun onDestroy() { stopTask(); voice?.shutdown(); instance = null; super.onDestroy() }
+    override fun onDestroy() { sleepBuddy(); stopTask(); voice?.shutdown(); instance = null; super.onDestroy() }
 
     private fun stopTask() { stopped = true; choice = "stop"; waiting?.countDown() }
 
     fun start(key: String, task: String) {
         if (running) return
         running = true
+        buddy?.hide(true)
         voice?.stop()
         stopped = false
         Thread {
@@ -75,6 +82,7 @@ class BotService : AccessibilityService() {
                 "Error: ${e.message}"
             }
             running = false
+            buddy?.hide(false)
             voice?.speak(message.take(600), TextToSpeech.QUEUE_FLUSH, null, "reply")
             showPanel(message, listOf(
                 "Talk" to {
@@ -157,7 +165,7 @@ class BotService : AccessibilityService() {
 
     // ---- Screen and actions --------------------------------------------
 
-    private fun screenshot(): JSONObject {
+    fun screenshot(): JSONObject {
         onMain { removeOverlay() }
         Thread.sleep(1100)  // Android limits how often screenshots can be taken
         val latch = CountDownLatch(1)

@@ -10,11 +10,11 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.9" }
-      - run: gradle -p BuddyAndroid assembleDebug
+        with: { gradle-version: "8.7" }
+      - run: gradle assembleDebug
       - name: Publish the Buddy APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp BuddyAndroid/app/build/outputs/apk/debug/app-debug.apk Buddy.apk
-          gh release create "buddy-${{ github.run_number }}" Buddy.apk --target "${{ github.sha }}" --title "Buddy build ${{ github.run_number }}" --notes "Android 8 or newer." --prerelease --latest=false
+          cp app/build/outputs/apk/debug/app-debug.apk Buddy.apk
+          gh release create "buddy-${{ github.run_number }}" Buddy.apk --target "${{ github.sha }}" --title "Buddy build ${{ github.run_number }}" --notes "Android 11 or newer." --prerelease --latest=false

@@ -6,7 +6,7 @@ android {
     namespace = "com.example.screenbot"
     compileSdk = 34
     defaultConfig {
-        applicationId = "com.example.screenbot"
+        applicationId = "com.example.screenbot.buddy"
         minSdk = 30
         targetSdk = 34
         versionCode = 3
